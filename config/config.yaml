@@ -1,0 +1,38 @@
+app:
+  name: 省级综合素质评价系统
+  port: "8080"
+  mode: release
+
+database:
+  master: host=localhost user=postgres password=postgres dbname=provincial_eval port=5432 sslmode=disable
+  slaves:
+    - host=slave1 user=postgres password=postgres dbname=provincial_eval port=5432 sslmode=disable
+    - host=slave2 user=postgres password=postgres dbname=provincial_eval port=5432 sslmode=disable
+  max_open_conns: 100
+  max_idle_conns: 20
+
+redis:
+  addrs:
+    - redis-node1:6379
+    - redis-node2:6379
+    - redis-node3:6379
+    - redis-node4:6379
+    - redis-node5:6379
+    - redis-node6:6379
+  password: ""
+  cluster: true
+
+mq:
+  url: amqp://guest:guest@rabbitmq:5672/
+
+jwt:
+  secret: provincial-eval-jwt-secret-2024
+  expire_hour: 24
+
+casdoor:
+  endpoint: http://casdoor:8000
+  client_id: your-client-id
+
+storage:
+  path: /data/uploads
+  url: https://eval.example.com/uploads

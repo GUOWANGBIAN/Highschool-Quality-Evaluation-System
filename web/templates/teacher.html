@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>班主任端 - 省级综合素质评价系统</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-top">
+    <div class="header-brand">
+      <div class="header-logo">评</div>
+      <div class="header-title">
+        <h1>综合素质评价系统</h1>
+        <p>班主任端</p>
+      </div>
+    </div>
+    <div class="header-user">
+      <div class="user-avatar">师</div>
+      <div>
+        <div class="user-name" id="userName">教师</div>
+        <div class="user-role" id="userSchool">学校</div>
+      </div>
+      <button class="btn btn-ghost" style="color:white" onclick="logout()">退出</button>
+    </div>
+  </div>
+</header>
+
+<div class="app-layout">
+  <aside class="sidebar">
+    <nav class="sidebar-nav">
+      <div class="nav-group">
+        <div class="nav-group-title">工作台</div>
+        <a class="nav-item active" onclick="showSection('dashboard')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          工作台
+        </a>
+        <a class="nav-item" onclick="showSection('students')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+          班级学生
+        </a>
+        <a class="nav-item" onclick="showSection('audit')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          审核评价
+        </a>
+        <a class="nav-item" onclick="showSection('comment')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          撰写评语
+        </a>
+        <a class="nav-item" onclick="showSection('graduate')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 6 3 6 3s3 0 6-3v-5"/></svg>
+          毕业评语
+        </a>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <div id="section-dashboard">
+      <h1 style="font-size:22px;margin-bottom:24px">工作台</h1>
+      <div class="stats-grid">
+        <div class="stat-card primary"><div class="label">班级学生</div><div class="value" id="stat-students">0</div></div>
+        <div class="stat-card warning"><div class="label">待审核</div><div class="value" id="stat-pending">0</div></div>
+        <div class="stat-card success"><div class="label">已通过</div><div class="value" id="stat-approved">0</div></div>
+        <div class="stat-card danger"><div class="label">已退回</div><div class="value" id="stat-rejected">0</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>待审核评价</h2></div>
+        <div class="card-body" id="pendingList">
+          <div class="empty-state"><p>暂无待审核评价</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="section-students" style="display:none">
+      <h1 style="font-size:22px;margin-bottom:24px">班级学生</h1>
+      <div class="card">
+        <div class="card-body">
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>姓名</th><th>学号</th><th>状态</th><th>操作</th></tr></thead>
+              <tbody id="studentTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="section-audit" style="display:none">
+      <h1 style="font-size:22px;margin-bottom:24px">审核评价</h1>
+      <div class="card">
+        <div class="card-body">
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>学生</th><th>指标</th><th>分数</th><th>内容</th><th>操作</th></tr></thead>
+              <tbody id="auditTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="section-comment" style="display:none">
+      <h1 style="font-size:22px;margin-bottom:24px">撰写评语</h1>
+      <div class="card">
+        <div class="card-body">
+          <div class="form-group"><label>选择学生</label><select class="form-select" id="commentStudent"></select></div>
+          <div class="form-group"><label>评语类型</label>
+            <select class="form-select" id="commentType"><option value="semester">学期评语</option><option value="graduate">毕业评语</option></select>
+          </div>
+          <div class="form-group"><label>评语内容</label><textarea class="form-input" id="commentContent" rows="6" placeholder="请输入评语..."></textarea></div>
+          <button class="btn btn-primary" onclick="submitComment()">提交评语</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="section-graduate" style="display:none">
+      <h1 style="font-size:22px;margin-bottom:24px">毕业评语</h1>
+      <div class="card">
+        <div class="card-body">
+          <div class="form-group"><label>选择学生</label><select class="form-select" id="graduateStudent"></select></div>
+          <div class="form-group"><label>毕业评语</label><textarea class="form-input" id="graduateContent" rows="10" placeholder="点击生成草稿或手动输入..."></textarea></div>
+          <div style="display:flex;gap:12px">
+            <button class="btn btn-outline" onclick="generateDraft()">生成草稿</button>
+            <button class="btn btn-primary" onclick="submitGraduate()">提交审核</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-bottom">
+    <div class="container">
+      <div class="footer-info">
+        <span>© 2024 省教育厅 版权所有</span>
+        <a href="https://beian.miit.gov.cn/" target="_blank">京ICP备XXXXXXXX号-1</a>
+        <a href="#">京公网安备 XXXXXXXXXXXXXXX号</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+const API = '/api';
+let token = localStorage.getItem('token');
+let user = JSON.parse(localStorage.getItem('user') || '{}');
+if (!token) window.location.href = '/login';
+
+document.getElementById('userName').textContent = user.real_name || '教师';
+document.getElementById('userSchool').textContent = user.org_name || '';
+
+function headers() { return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }; }
+function showToast(msg, type = 'success') { const el = document.createElement('div'); el.className = 'toast toast-' + type; el.textContent = msg; document.body.appendChild(el); setTimeout(() => el.remove(), 3000); }
+
+function showSection(name) {
+  document.querySelectorAll('[id^="section-"]').forEach(el => el.style.display = 'none');
+  document.getElementById('section-' + name).style.display = 'block';
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  if (name === 'dashboard') loadDashboard();
+  if (name === 'students') loadStudents();
+  if (name === 'audit') loadAudit();
+  if (name === 'comment') { loadStudents(); }
+  if (name === 'graduate') { loadStudents(); }
+}
+
+let students = [];
+async function loadStudents() {
+  try {
+    const res = await fetch(API + '/teacher/students', { headers: headers() });
+    const data = await res.json();
+    if (data.code === 200) {
+      students = data.data || [];
+      const opts = students.map(s => `<option value="${s.id}">${s.real_name}（${s.student_number}）</option>`).join('');
+      document.getElementById('commentStudent').innerHTML = opts;
+      document.getElementById('graduateStudent').innerHTML = opts;
+      document.getElementById('studentTable').innerHTML = students.map(s => `
+        <tr><td>${s.real_name}</td><td>${s.student_number}</td><td>${s.status === 1 ? '正常' : '禁用'}</td>
+        <td><button class="btn btn-outline btn-sm">查看详情</button></td></tr>
+      `).join('') || '<tr><td colspan="4" class="empty-state">暂无学生</td></tr>';
+    }
+  } catch (err) { showToast('加载失败', 'error'); }
+}
+
+async function loadDashboard() {
+  await loadStudents();
+  // Load audit stats
+  document.getElementById('stat-students').textContent = students.length;
+}
+
+async function loadAudit() {
+  // Load pending evaluations
+  document.getElementById('auditTable').innerHTML = '<tr><td colspan="5" class="empty-state">暂无待审核评价</td></tr>';
+}
+
+async function submitComment() {
+  const body = {
+    student_id: parseInt(document.getElementById('commentStudent').value),
+    comment_type: document.getElementById('commentType').value,
+    content: document.getElementById('commentContent').value
+  };
+  try {
+    const res = await fetch(API + '/teacher/comment', { method: 'POST', headers: headers(), body: JSON.stringify(body) });
+    const data = await res.json();
+    if (data.code === 200) { showToast('评语提交成功'); document.getElementById('commentContent').value = ''; }
+    else showToast(data.message || '提交失败', 'error');
+  } catch (err) { showToast('网络错误', 'error'); }
+}
+
+async function generateDraft() {
+  const studentId = document.getElementById('graduateStudent').value;
+  if (!studentId) { showToast('请选择学生', 'error'); return; }
+  try {
+    const res = await fetch(API + '/teacher/graduate/draft', { method: 'POST', headers: headers(), body: JSON.stringify({ student_id: parseInt(studentId) }) });
+    const data = await res.json();
+    if (data.code === 200 && data.data) { document.getElementById('graduateContent').value = data.data.final_text; showToast('草稿生成成功'); }
+    else showToast(data.message || '生成失败', 'error');
+  } catch (err) { showToast('网络错误', 'error'); }
+}
+
+async function submitGraduate() {
+  const studentId = document.getElementById('graduateStudent').value;
+  const content = document.getElementById('graduateContent').value;
+  if (!content) { showToast('请输入评语', 'error'); return; }
+  // First generate draft, then submit
+  try {
+    const draftRes = await fetch(API + '/teacher/graduate/draft', { method: 'POST', headers: headers(), body: JSON.stringify({ student_id: parseInt(studentId) }) });
+    const draftData = await draftRes.json();
+    if (draftData.code === 200 && draftData.data) {
+      const res = await fetch(API + '/teacher/graduate/submit', { method: 'POST', headers: headers(), body: JSON.stringify({ review_id: draftData.data.id, content }) });
+      const data = await res.json();
+      if (data.code === 200) showToast('提交成功');
+      else showToast(data.message || '提交失败', 'error');
+    }
+  } catch (err) { showToast('网络错误', 'error'); }
+}
+
+function logout() { localStorage.removeItem('token'); localStorage.removeItem('user'); window.location.href = '/login'; }
+loadDashboard();
+</script>
+</body>
+</html>

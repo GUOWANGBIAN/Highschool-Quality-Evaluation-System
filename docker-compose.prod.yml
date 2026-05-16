@@ -1,0 +1,122 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    deploy:
+      replicas: 4
+      resources:
+        limits:
+          memory: 2G
+          cpus: '2.0'
+    environment:
+      - GOMAXPROCS=2
+      - GOGC=100
+      - DATABASE_URL=host=postgres-master user=postgres password=${DB_PASSWORD} dbname=provincial_eval port=5432 sslmode=disable
+      - REDIS_ADDR=redis-node1:6379,redis-node2:6379,redis-node3:6379
+      - JWT_SECRET=${JWT_SECRET}
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      - postgres-master
+      - redis-node1
+
+  postgres-master:
+    image: postgres:14
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - POSTGRES_DB=provincial_eval
+    volumes:
+      - pgdata-master:/var/lib/postgresql/data
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+          cpus: '2.0'
+    command: >
+      postgres
+      -c shared_buffers=4GB
+      -c effective_cache_size=12GB
+      -c work_mem=16MB
+      -c maintenance_work_mem=512MB
+      -c max_connections=200
+      -c wal_level=replica
+      -c max_wal_senders=5
+      -c max_replication_slots=5
+
+  postgres-slave:
+    image: postgres:14
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          memory: 8G
+          cpus: '2.0'
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - pgdata-slave:/var/lib/postgresql/data
+
+  redis-node1:
+    image: redis:7
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    command: redis-server --maxmemory 384mb --maxmemory-policy allkeys-lru --cluster-enabled yes --cluster-config-file nodes.conf
+    volumes:
+      - redis1:/data
+
+  redis-node2:
+    image: redis:7
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    command: redis-server --maxmemory 384mb --maxmemory-policy allkeys-lru --cluster-enabled yes --cluster-config-file nodes.conf
+    volumes:
+      - redis2:/data
+
+  redis-node3:
+    image: redis:7
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    command: redis-server --maxmemory 384mb --maxmemory-policy allkeys-lru --cluster-enabled yes --cluster-config-file nodes.conf
+    volumes:
+      - redis3:/data
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '1.0'
+    volumes:
+      - mqdata:/var/lib/rabbitmq
+
+  nginx:
+    image: nginx:alpine
+    deploy:
+      replicas: 2
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/nginx.conf
+      - ./docker/ssl:/etc/nginx/ssl
+    depends_on:
+      - app
+
+volumes:
+  pgdata-master:
+  pgdata-slave:
+  redis1:
+  redis2:
+  redis3:
+  mqdata:
+  uploads:

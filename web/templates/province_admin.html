@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>省级管理 - 省级综合素质评价系统</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-top">
+    <div class="header-brand">
+      <div class="header-logo">评</div>
+      <div class="header-title"><h1>综合素质评价系统</h1><p>省级管理端</p></div>
+    </div>
+    <div class="header-user">
+      <div class="user-avatar">省</div>
+      <div><div class="user-name" id="userName">省级管理员</div><div class="user-role">全省管理</div></div>
+      <button class="btn btn-ghost" style="color:white" onclick="logout()">退出</button>
+    </div>
+  </div>
+</header>
+
+<div class="app-layout">
+  <aside class="sidebar">
+    <nav class="sidebar-nav">
+      <div class="nav-group">
+        <div class="nav-group-title">省级管理</div>
+        <a class="nav-item active" onclick="showSection('dashboard')">📊 全省概览</a>
+        <a class="nav-item" onclick="showSection('users')">👥 用户管理</a>
+        <a class="nav-item" onclick="showSection('organizations')">🏛️ 组织架构</a>
+        <a class="nav-item" onclick="showSection('indicators')">📋 评价指标</a>
+        <a class="nav-item" onclick="showSection('graduate')">🎓 毕业终审</a>
+        <a class="nav-item" onclick="showSection('configs')">⚙️ 系统配置</a>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <div id="section-dashboard">
+      <h1 style="font-size:22px;margin-bottom:24px">全省概览</h1>
+      <div class="stats-grid">
+        <div class="stat-card primary"><div class="label">学校总数</div><div class="value" id="stat-schools">0</div></div>
+        <div class="stat-card success"><div class="label">学生总数</div><div class="value" id="stat-students">0</div></div>
+        <div class="stat-card warning"><div class="label">评价总数</div><div class="value" id="stat-evaluations">0</div></div>
+        <div class="stat-card"><div class="label">待审核</div><div class="value" id="stat-pending">0</div></div>
+      </div>
+    </div>
+
+    <div id="section-users" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+        <h1 style="font-size:22px">用户管理</h1>
+        <div style="display:flex;gap:12px">
+          <button class="btn btn-outline" onclick="showToast('导入功能')">📥 批量导入</button>
+          <button class="btn btn-outline" onclick="showToast('导出功能')">📤 批量导出</button>
+          <button class="btn btn-primary" onclick="showAddUserModal()">+ 添加用户</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <div style="display:flex;gap:12px;margin-bottom:16px">
+            <input type="text" class="form-input" placeholder="搜索用户..." id="userKeyword" style="max-width:300px">
+            <button class="btn btn-primary" onclick="loadUsers()">搜索</button>
+          </div>
+          <div class="table-wrapper">
+            <table><thead><tr><th>用户名</th><th>姓名</th><th>组织</th><th>角色</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody id="userTable"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="section-organizations" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+        <h1 style="font-size:22px">组织架构</h1>
+        <button class="btn btn-primary" onclick="showToast('添加组织')">+ 添加组织</button>
+      </div>
+      <div class="card"><div class="card-body" id="orgTree"><p style="color:var(--gray-500)">加载中...</p></div></div>
+    </div>
+
+    <div id="section-indicators" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+        <h1 style="font-size:22px">评价指标</h1>
+        <button class="btn btn-primary" onclick="showToast('添加指标')">+ 添加指标</button>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <div class="table-wrapper">
+            <table><thead><tr><th>维度</th><th>指标名称</th><th>最高分</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody id="indicatorTable"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="section-graduate" style="display:none">
+      <h1 style="font-size:22px;margin-bottom:24px">毕业终审</h1>
+      <div class="card">
+        <div class="card-body">
+          <div class="table-wrapper">
+            <table><thead><tr><th>学生</th><th>学校</th><th>评语摘要</th><th>操作</th></tr></thead>
+            <tbody id="graduateTable"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="section-configs" style="display:none">
+      <h1 style="font-size:22px;margin-bottom:24px">系统配置</h1>
+      <div class="card"><div class="card-body" id="configList"><p style="color:var(--gray-500)">加载中...</p></div></div>
+    </div>
+  </main>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-bottom">
+    <div class="container">
+      <div class="footer-info">
+        <span>© 2024 省教育厅 版权所有</span>
+        <a href="https://beian.miit.gov.cn/" target="_blank">京ICP备XXXXXXXX号-1</a>
+        <a href="#">京公网安备 XXXXXXXXXXXXXXX号</a>
+        <a href="#">政府网站找错</a>
+        <a href="#">违法和不良信息举报</a>
+      </div>
+      <div class="footer-badges">
+        <div class="footer-badge">🔒 安全认证</div>
+        <div class="footer-badge">✅ 可信网站</div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+const API = '/api';
+let token = localStorage.getItem('token');
+let user = JSON.parse(localStorage.getItem('user') || '{}');
+if (!token) window.location.href = '/login';
+document.getElementById('userName').textContent = user.real_name || '省级管理员';
+
+function headers() { return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }; }
+function showToast(msg, type = 'success') { const el = document.createElement('div'); el.className = 'toast toast-' + type; el.textContent = msg; document.body.appendChild(el); setTimeout(() => el.remove(), 3000); }
+
+function showSection(name) {
+  document.querySelectorAll('[id^="section-"]').forEach(el => el.style.display = 'none');
+  document.getElementById('section-' + name).style.display = 'block';
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  if (name === 'dashboard') loadDashboard();
+  if (name === 'users') loadUsers();
+  if (name === 'organizations') loadOrganizations();
+  if (name === 'indicators') loadIndicators();
+  if (name === 'graduate') loadGraduate();
+  if (name === 'configs') loadConfigs();
+}
+
+async function loadDashboard() {
+  try {
+    const res = await fetch(API + '/admin/stats/province', { headers: headers() });
+    const data = await res.json();
+    if (data.code === 200) {
+      document.getElementById('stat-schools').textContent = data.data?.total_schools || 0;
+      document.getElementById('stat-students').textContent = data.data?.total_students || 0;
+      document.getElementById('stat-evaluations').textContent = data.data?.total_evaluations || 0;
+      document.getElementById('stat-pending').textContent = data.data?.pending_audits || 0;
+    }
+  } catch (err) {}
+}
+
+async function loadUsers() {
+  try {
+    const keyword = document.getElementById('userKeyword')?.value || '';
+    const res = await fetch(API + '/admin/users?keyword=' + keyword + '&page_size=50', { headers: headers() });
+    const data = await res.json();
+    if (data.code === 200) {
+      document.getElementById('userTable').innerHTML = (data.data?.list || []).map(u => `
+        <tr>
+          <td>${u.username}</td><td>${u.real_name}</td><td>${u.organization?.name || '-'}</td>
+          <td>${u.role_code || '-'}</td><td>${u.status === 1 ? '正常' : '禁用'}</td>
+          <td><button class="btn btn-outline btn-sm">编辑</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" class="empty-state">暂无用户</td></tr>';
+    }
+  } catch (err) {}
+}
+
+async function loadOrganizations() {
+  try {
+    const res = await fetch(API + '/admin/organizations', { headers: headers() });
+    const data = await res.json();
+    if (data.code === 200) {
+      document.getElementById('orgTree').innerHTML = '<p style="color:var(--gray-500)">组织架构树加载中...</p>';
+    }
+  } catch (err) {}
+}
+
+async function loadIndicators() {
+  try {
+    const res = await fetch(API + '/admin/indicators', { headers: headers() });
+    const data = await res.json();
+    if (data.code === 200) {
+      document.getElementById('indicatorTable').innerHTML = (data.data || []).map(i => `
+        <tr>
+          <td>${i.dimension?.name || '-'}</td><td>${i.name}</td><td>${i.score_max}</td>
+          <td>${i.status === 1 ? '启用' : '禁用'}</td>
+          <td><button class="btn btn-outline btn-sm">编辑</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="5" class="empty-state">暂无指标</td></tr>';
+    }
+  } catch (err) {}
+}
+
+async function loadGraduate() {
+  try {
+    const res = await fetch(API + '/admin/graduate/province-pending', { headers: headers() });
+    const data = await res.json();
+    if (data.code === 200) {
+      document.getElementById('graduateTable').innerHTML = (data.data || []).map(g => `
+        <tr>
+          <td>${g.student?.real_name || ''}</td><td>${g.student?.organization?.name || ''}</td>
+          <td>${(g.final_text || '').substring(0, 60)}...</td>
+          <td><button class="btn btn-success btn-sm">终审通过</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="4" class="empty-state">暂无待终审</td></tr>';
+    }
+  } catch (err) {}
+}
+
+async function loadConfigs() {
+  try {
+    const res = await fetch(API + '/admin/system/configs', { headers: headers() });
+    const data = await res.json();
+    if (data.code === 200) {
+      document.getElementById('configList').innerHTML = (data.data || []).map(c => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--gray-100)">
+          <div><strong>${c.config_key}</strong><p style="font-size:12px;color:var(--gray-500)">${c.description || ''}</p></div>
+          <span style="font-family:monospace">${c.config_value}</span>
+        </div>
+      `).join('') || '<p style="color:var(--gray-500)">暂无配置</p>';
+    }
+  } catch (err) {}
+}
+
+function logout() { localStorage.removeItem('token'); localStorage.removeItem('user'); window.location.href = '/login'; }
+loadDashboard();
+</script>
+</body>
+</html>

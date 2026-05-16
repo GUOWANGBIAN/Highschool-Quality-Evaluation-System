@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学生端 - 省级综合素质评价系统</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-top">
+    <div class="header-brand">
+      <div class="header-logo">评</div>
+      <div class="header-title">
+        <h1>综合素质评价系统</h1>
+        <p>学生端</p>
+      </div>
+    </div>
+    <div class="header-user">
+      <div class="user-avatar">学</div>
+      <div>
+        <div class="user-name" id="userName">学生</div>
+        <div class="user-role" id="userSchool">学校</div>
+      </div>
+      <button class="btn btn-ghost" style="color:white" onclick="logout()">退出</button>
+    </div>
+  </div>
+</header>
+
+<div class="app-layout">
+  <aside class="sidebar">
+    <nav class="sidebar-nav">
+      <div class="nav-group">
+        <div class="nav-group-title">个人中心</div>
+        <a class="nav-item active" onclick="showSection('dashboard')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          我的概览
+        </a>
+        <a class="nav-item" onclick="showSection('evaluation')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10,9 9,9 8,9"/></svg>
+          综合评价
+        </a>
+        <a class="nav-item" onclick="showSection('comments')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          教师评语
+        </a>
+        <a class="nav-item" onclick="showSection('graduate')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 6 3 6 3s3 0 6-3v-5"/></svg>
+          毕业评语
+        </a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-title">系统</div>
+        <a class="nav-item" onclick="showSection('profile')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          个人资料
+        </a>
+        <a class="nav-item" onclick="showSection('notifications')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          通知公告
+        </a>
+      </div>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <!-- 概览 -->
+    <div id="section-dashboard">
+      <h1 style="font-size:22px;margin-bottom:24px">我的概览</h1>
+      <div class="stats-grid">
+        <div class="stat-card primary">
+          <div class="label">总评价数</div>
+          <div class="value" id="stat-total">0</div>
+        </div>
+        <div class="stat-card success">
+          <div class="label">已通过</div>
+          <div class="value" id="stat-approved">0</div>
+        </div>
+        <div class="stat-card warning">
+          <div class="label">待审核</div>
+          <div class="value" id="stat-pending">0</div>
+        </div>
+        <div class="stat-card danger">
+          <div class="label">已退回</div>
+          <div class="value" id="stat-rejected">0</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>最近评价</h2></div>
+        <div class="card-body" id="recentEvaluations">
+          <div class="empty-state"><div class="icon">📝</div><p>暂无评价记录</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 综合评价 -->
+    <div id="section-evaluation" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+        <h1 style="font-size:22px">综合评价</h1>
+        <button class="btn btn-primary" onclick="showNewEvalModal()">+ 新建评价</button>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>学期</th><th>指标</th><th>分数</th><th>状态</th><th>提交时间</th><th>操作</th></tr></thead>
+              <tbody id="evalTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 教师评语 -->
+    <div id="section-comments" style="display:none">
+      <h1 style="font-size:22px;margin-bottom:24px">教师评语</h1>
+      <div id="commentsList">
+        <div class="empty-state"><div class="icon">💬</div><p>暂无教师评语</p></div>
+      </div>
+    </div>
+
+    <!-- 毕业评语 -->
+    <div id="section-graduate" style="display:none">
+      <h1 style="font-size:22px;margin-bottom:24px">毕业评语</h1>
+      <div class="card" id="graduateCard">
+        <div class="card-body">
+          <div class="empty-state"><div class="icon">🎓</div><p>暂无毕业评语</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 个人资料 -->
+    <div id="section-profile" style="display:none">
+      <h1 style="font-size:22px;margin-bottom:24px">个人资料</h1>
+      <div class="card">
+        <div class="card-body">
+          <div class="form-group"><label>姓名</label><input type="text" class="form-input" id="profileName" readonly></div>
+          <div class="form-group"><label>学号</label><input type="text" class="form-input" id="profileStudentNo" readonly></div>
+          <div class="form-group"><label>班级</label><input type="text" class="form-input" id="profileClass" readonly></div>
+          <div class="form-group"><label>手机号</label><input type="text" class="form-input" id="profilePhone"></div>
+          <div class="form-group"><label>邮箱</label><input type="text" class="form-input" id="profileEmail"></div>
+          <button class="btn btn-primary" onclick="updateProfile()">保存修改</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 通知公告 -->
+    <div id="section-notifications" style="display:none">
+      <h1 style="font-size:22px;margin-bottom:24px">通知公告</h1>
+      <div id="notificationList">
+        <div class="empty-state"><div class="icon">🔔</div><p>暂无通知</p></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- 新建评价弹窗 -->
+<div id="evalModal" class="modal-overlay" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>新建综合素质评价</h2>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>学期 <span class="required">*</span></label>
+        <select class="form-select" id="evalSemester"></select>
+      </div>
+      <div class="form-group">
+        <label>评价指标 <span class="required">*</span></label>
+        <select class="form-select" id="evalIndicator"></select>
+      </div>
+      <div class="form-group">
+        <label>分数 <span class="required">*</span></label>
+        <input type="number" class="form-input" id="evalScore" min="0" max="100" placeholder="0-100">
+      </div>
+      <div class="form-group">
+        <label>自评内容</label>
+        <textarea class="form-input" id="evalContent" placeholder="请输入自我评价内容..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" onclick="submitEval()">提交</button>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-bottom">
+    <div class="container">
+      <div class="footer-info">
+        <span>© 2024 省教育厅 版权所有</span>
+        <a href="https://beian.miit.gov.cn/" target="_blank">京ICP备XXXXXXXX号-1</a>
+        <a href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=XXXXXXXXXXXXXXX" target="_blank">京公网安备 XXXXXXXXXXXXXXX号</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+const API = '/api';
+let token = localStorage.getItem('token');
+let user = JSON.parse(localStorage.getItem('user') || '{}');
+if (!token) window.location.href = '/login';
+
+document.getElementById('userName').textContent = user.real_name || '学生';
+document.getElementById('userSchool').textContent = user.org_name || '';
+
+function headers() { return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }; }
+
+function showToast(msg, type = 'success') {
+  const el = document.createElement('div');
+  el.className = 'toast toast-' + type;
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+function showSection(name) {
+  document.querySelectorAll('[id^="section-"]').forEach(el => el.style.display = 'none');
+  document.getElementById('section-' + name).style.display = 'block';
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  if (name === 'dashboard') loadDashboard();
+  if (name === 'evaluation') loadEvaluations();
+  if (name === 'comments') loadComments();
+  if (name === 'graduate') loadGraduate();
+  if (name === 'profile') loadProfile();
+  if (name === 'notifications') loadNotifications();
+}
+
+async function loadDashboard() {
+  try {
+    const res = await fetch(API + '/student/evaluation?page_size=100', { headers: headers() });
+    const data = await res.json();
+    if (data.code === 200) {
+      const list = data.data.list || [];
+      document.getElementById('stat-total').textContent = list.length;
+      document.getElementById('stat-approved').textContent = list.filter(e => e.status === 'approved').length;
+      document.getElementById('stat-pending').textContent = list.filter(e => !['draft','approved','rejected'].includes(e.status)).length;
+      document.getElementById('stat-rejected').textContent = list.filter(e => e.status === 'rejected').length;
+      document.getElementById('recentEvaluations').innerHTML = list.slice(0, 5).map(e => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--gray-100)">
+          <div>
+            <strong>${e.indicator?.name || ''}</strong>
+            <span style="color:var(--gray-500);font-size:12px;margin-left:8px">${e.semester?.name || ''}</span>
+          </div>
+          <span class="badge badge-${e.status}">${statusText(e.status)}</span>
+        </div>
+      `).join('') || '<div class="empty-state"><p>暂无评价记录</p></div>';
+    }
+  } catch (err) { showToast('加载失败', 'error'); }
+}
+
+async function loadEvaluations() {
+  try {
+    const res = await fetch(API + '/student/evaluation?page_size=50', { headers: headers() });
+    const data = await res.json();
+    if (data.code === 200) {
+      document.getElementById('evalTable').innerHTML = (data.data.list || []).map(e => `
+        <tr>
+          <td>${e.semester?.name || ''}</td>
+          <td>${e.indicator?.name || ''}</td>
+          <td><span class="score">${e.score}</span></td>
+          <td><span class="badge badge-${e.status}">${statusText(e.status)}</span></td>
+          <td>${e.submit_time ? new Date(e.submit_time).toLocaleDateString() : '-'}</td>
+          <td>
+            ${e.status === 'draft' ? `<button class="btn btn-primary btn-sm" onclick="submitForAudit(${e.id})">提交</button>` : ''}
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" class="empty-state">暂无评价记录</td></tr>';
+    }
+  } catch (err) { showToast('加载失败', 'error'); }
+}
+
+async function loadComments() {
+  try {
+    const res = await fetch(API + '/student/comment/my', { headers: headers() });
+    const data = await res.json();
+    if (data.code === 200) {
+      document.getElementById('commentsList').innerHTML = (data.data || []).map(c => `
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-body">
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+              <strong>${c.comment_type === 'graduate' ? '毕业评语' : '学期评语'}</strong>
+              <span style="color:var(--gray-500);font-size:12px">${new Date(c.created_at).toLocaleDateString()}</span>
+            </div>
+            <p>${c.content}</p>
+          </div>
+        </div>
+      `).join('') || '<div class="empty-state"><div class="icon">💬</div><p>暂无教师评语</p></div>';
+    }
+  } catch (err) { showToast('加载失败', 'error'); }
+}
+
+async function loadGraduate() {
+  try {
+    const res = await fetch(API + '/student/graduate/my', { headers: headers() });
+    const data = await res.json();
+    if (data.code === 200 && data.data) {
+      document.getElementById('graduateCard').innerHTML = `
+        <div class="card-body">
+          <div style="line-height:2;text-indent:2em;font-size:15px">${data.data.final_text}</div>
+          <div style="margin-top:24px;text-align:right;color:var(--gray-500);font-size:13px">
+            ${data.data.status === 'finalized' ? '已定稿' : '草稿'} · ${new Date(data.data.generated_at).toLocaleDateString()}
+          </div>
+          <div style="margin-top:16px;text-align:right">
+            <button class="btn btn-outline" onclick="window.print()">打印</button>
+          </div>
+        </div>
+      `;
+    }
+  } catch (err) { showToast('加载失败', 'error'); }
+}
+
+async function loadProfile() {
+  try {
+    const res = await fetch(API + '/profile', { headers: headers() });
+    const data = await res.json();
+    if (data.code === 200) {
+      document.getElementById('profileName').value = data.data.user?.real_name || '';
+      document.getElementById('profileStudentNo').value = data.data.user?.student_number || '';
+      document.getElementById('profileClass').value = data.data.user?.organization?.name || '';
+      document.getElementById('profilePhone').value = data.data.user?.phone || '';
+      document.getElementById('profileEmail').value = data.data.user?.email || '';
+    }
+  } catch (err) {}
+}
+
+async function loadNotifications() {
+  try {
+    const res = await fetch(API + '/notifications', { headers: headers() });
+    const data = await res.json();
+    if (data.code === 200) {
+      document.getElementById('notificationList').innerHTML = (data.data || []).map(n => `
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-body">
+            <h3 style="font-size:15px;margin-bottom:8px">${n.title}</h3>
+            <p style="color:var(--gray-600)">${n.content}</p>
+            <div style="margin-top:8px;color:var(--gray-400);font-size:12px">${new Date(n.send_at).toLocaleDateString()}</div>
+          </div>
+        </div>
+      `).join('') || '<div class="empty-state"><div class="icon">🔔</div><p>暂无通知</p></div>';
+    }
+  } catch (err) {}
+}
+
+function showNewEvalModal() {
+  document.getElementById('evalModal').style.display = 'flex';
+  loadSemesters();
+  loadIndicators();
+}
+
+function closeModal() { document.getElementById('evalModal').style.display = 'none'; }
+
+async function loadSemesters() {
+  const res = await fetch(API + '/semesters', { headers: headers() });
+  const data = await res.json();
+  if (data.code === 200) {
+    document.getElementById('evalSemester').innerHTML = (data.data || []).map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+  }
+}
+
+async function loadIndicators() {
+  const res = await fetch(API + '/dimensions', { headers: headers() });
+  const data = await res.json();
+  if (data.code === 200) {
+    document.getElementById('evalIndicator').innerHTML = (data.data || []).map(d => `<option value="${d.id}">${d.name}</option>`).join('');
+  }
+}
+
+async function submitEval() {
+  const body = {
+    semester_id: parseInt(document.getElementById('evalSemester').value),
+    indicator_id: parseInt(document.getElementById('evalIndicator').value),
+    score: parseInt(document.getElementById('evalScore').value),
+    content: document.getElementById('evalContent').value
+  };
+  try {
+    const res = await fetch(API + '/student/evaluation', { method: 'POST', headers: headers(), body: JSON.stringify(body) });
+    const data = await res.json();
+    if (data.code === 200) { showToast('创建成功'); closeModal(); loadEvaluations(); }
+    else { showToast(data.message || '创建失败', 'error'); }
+  } catch (err) { showToast('网络错误', 'error'); }
+}
+
+async function submitForAudit(id) {
+  try {
+    const res = await fetch(API + '/student/evaluation/submit', { method: 'POST', headers: headers(), body: JSON.stringify({ record_id: id }) });
+    const data = await res.json();
+    if (data.code === 200) { showToast('提交成功'); loadEvaluations(); }
+    else { showToast(data.message || '提交失败', 'error'); }
+  } catch (err) { showToast('网络错误', 'error'); }
+}
+
+async function updateProfile() {
+  try {
+    const res = await fetch(API + '/profile', { method: 'PUT', headers: headers(), body: JSON.stringify({ phone: document.getElementById('profilePhone').value, email: document.getElementById('profileEmail').value }) });
+    const data = await res.json();
+    if (data.code === 200) showToast('保存成功');
+    else showToast('保存失败', 'error');
+  } catch (err) { showToast('网络错误', 'error'); }
+}
+
+function statusText(s) {
+  return { draft:'草稿', submitted:'已提交', school_audit:'学校审核', district_audit:'区县审核', city_audit:'市级审核', province_audit:'省级审核', approved:'已通过', rejected:'已退回', finalized:'已定稿' }[s] || s;
+}
+
+function logout() { localStorage.removeItem('token'); localStorage.removeItem('user'); window.location.href = '/login'; }
+
+loadDashboard();
+</script>
+</body>
+</html>
